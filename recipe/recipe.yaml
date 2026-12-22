@@ -1,0 +1,61 @@
+schema_version: 1
+
+context:
+  name: asciidoctor
+  version: "2.0.26"
+  ruby_min: "3.3"
+
+package:
+  name: asciidoctor
+  version: ${{ version }}
+
+source:
+  - url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+    sha256: 16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b071c1
+  - path: asciidoctor.bat
+
+build:
+  number: 1
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies -n $PREFIX/bin ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+    - cp -v asciidoctor.bat $PREFIX/bin/asciidoctor.bat
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/asciidoctor.rb
+        - bin/asciidoctor
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+        - bin/asciidoctor.bat
+  - script:
+      - ruby -r asciidoctor -e 'exit 0'
+      - asciidoctor -V
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r asciidoctor -e 'exit 0'
+      - asciidoctor -V
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://asciidoctor.org
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE
+  summary: A fast, open source text processor and publishing toolchain for converting AsciiDoc content to HTML 5, DocBook 5, and other formats.
+  documentation: https://www.rubydoc.info/gems/asciidoctor
+  repository: https://github.com/asciidoctor/asciidoctor
+
+extra:
+  recipe-maintainers:
+    - awvwgk
